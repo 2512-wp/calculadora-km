@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora de Desplazamiento</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora de Desplazamiento</h1>
+            <p>Servicios técnicos a domicilio</p>
+        </header>
+
+        <!-- SELECCIÓN DE VEHÍCULO -->
+        <section class="card" id="vehiculo-section">
+            <h2>🚘 Selecciona tu vehículo</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="vehiculoSelect">Vehículo</label>
+                    <select id="vehiculoSelect">
+                        <option value="">-- Selecciona un vehículo --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Resumen del vehículo seleccionado -->
+            <div id="vehiculoResumen" style="display: none; margin-top: 16px; background: #f8f9fc; padding: 16px; border-radius: 12px; border: 1px solid #e9edf2;">
+                <h3 style="font-size: 1rem; color: #0f3460; margin-bottom: 8px;">📋 Resumen del vehículo</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 16px;">
+                    <div><strong>Vehículo:</strong> <span id="resVehNombre"></span></div>
+                    <div><strong>Combustible:</strong> <span id="resVehCombustible"></span></div>
+                    <div><strong>Consumo:</strong> <span id="resVehConsumo"></span></div>
+                    <div><strong>Mantenimiento:</strong> <span id="resVehMantenimiento"></span></div>
+                    <div><strong>Depreciación:</strong> <span id="resVehDepreciacion"></span></div>
+                    <div><strong>Otros costos:</strong> <span id="resVehOtros"></span></div>
+                    <div><strong>Total de Costos fijos por km:</strong> <span id="resVehCostosFijos"></span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATOS DEL SERVICIO (simplificados) -->
+        <section class="card" id="servicio-section">
+            <h2>📋 Datos del servicio</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="precioCombustible">Precio del galón (Q)</label>
+                    <input type="number" id="precioCombustible" value="30.00" step="0.01" min="0.01" />
+                </div>
+                <div class="form-group">
+                    <label for="distancia">Distancia al cliente (km)</label>
+                    <input type="number" id="distancia" value="20" step="0.1" min="0.1" />
+                </div>
+                <div class="form-group checkbox-group">
+                    <label for="idaVuelta">Ida y vuelta</label>
+                    <input type="checkbox" id="idaVuelta" checked />
+                </div>
+                <div class="form-group">
+                    <label for="margen">Margen de ganancia (%)</label>
+                    <input type="number" id="margen" value="20" step="1" min="0" />
+                </div>
+                <div class="form-group">
+                    <label for="redondeo">Redondeo de tarifa</label>
+                    <select id="redondeo">
+                        <option value="0">Sin redondeo</option>
+                        <option value="1">Redondear al Q1 más cercano</option>
+                        <option value="5">Redondear al Q5 más cercano</option>
+                        <option value="10">Redondear al Q10 más cercano</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="calcularBtn">Calcular</button>
+        </section>
+
+        <!-- RESULTADOS -->
+        <section class="card" id="resultados-section" style="display: none;">
+            <h2>📊 Resultados</h2>
+
+            <div id="resultadoTotal">
+                <p class="label">TOTAL A COBRAR POR DESPLAZAMIENTO</p>
+                <p class="valor" id="totalCobrar">Q0.00</p>
+            </div>
+
+            <div class="resultados-grid" id="resultadosDetalle">
+                <div class="result-item"><span>Kilómetros totales</span><span id="rKmTotales">0</span></div>
+                <div class="result-item"><span>Consumo de combustible por km</span><span id="rConsumoKm">0.00</span></div>
+                <div class="result-item"><span>Costo de combustible por km</span><span id="rCostoCombustibleKm">Q0.00</span></div>
+                <div class="result-item"><span>Total de Costos fijos por km</span><span id="rCostosFijosKm">Q0.00</span></div>
+                <div class="result-item"><span>Costo real por km</span><span id="rCostoRealKm">Q0.00</span></div>
+                <div class="result-item"><span>Tarifa sugerida por km</span><span id="rTarifaKm">Q0.00</span></div>
+                <div class="result-item"><span>Costo total de combustible</span><span id="rTotalCombustible">Q0.00</span></div>
+                <div class="result-item"><span>Costo total de mantenimiento</span><span id="rTotalMantenimiento">Q0.00</span></div>
+                <div class="result-item"><span>Costo total de depreciación</span><span id="rTotalDepreciacion">Q0.00</span></div>
+                <div class="result-item"><span>Otros costos totales</span><span id="rTotalOtros">Q0.00</span></div>
+                <div class="result-item"><span>Margen/ganancia</span><span id="rMargen">Q0.00</span></div>
+            </div>
+
+            <!-- GRÁFICO -->
+            <div id="grafico-container">
+                <div id="grafico-wrapper">
+                    <canvas id="graficoCanvas"></canvas>
+                </div>
+                <div id="grafico-resumen">
+                    <h3>Composición del cobro</h3>
+                    <div id="graficoDetalle"></div>
+                </div>
+            </div>
+
+            <div class="botones-accion">
+                <button class="btn btn-secondary" id="exportarPdfBtn">📄 Exportar resumen a PDF</button>
+            </div>
+        </section>
+
+        <!-- MENSAJES -->
+        <div id="mensaje" class="mensaje"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
