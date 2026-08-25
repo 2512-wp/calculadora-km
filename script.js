@@ -1,29 +1,29 @@
 document.addEventListener('DOMContentLoaded', () => {
     // --- BASE DE DATOS LOCAL (JSON) ---
     const VEHICULOS_DB = [
-        {
-            id: 1,
-            nombre: "FORTUNER",
-            combustible: "Diésel",
-            galones: 1,
-            kilometrosReferencia: 34,
-            mantenimiento: 0.55,
-            depreciacion: 0.35,
-            otrosCostos: 0.07,
-            descripcion: "SUV 4x4, ideal para terrenos difíciles"
-        },
-        {
-            id: 2,
-            nombre: "SCION",
-            combustible: "GAS SUPER",
-            galones: 1,
-            kilometrosReferencia: 32,
-            mantenimiento: 0.45,
-            depreciacion: 0.25,
-            otrosCostos: 0.05,
-            descripcion: "VEHICULO TIPO CAMIONETILLA"
-        }
-    ];
+         {
+                   id: 1,
+                   nombre: "FORTUNER",
+                   combustible: "Diésel",
+                   galones: 1,
+                   kilometrosReferencia: 34,
+                   mantenimiento: 0.55,
+                   depreciacion: 0.35,
+                   otrosCostos: 0.07,
+                   descripcion: "SUV 4x4, ideal para terrenos difíciles"
+               },
+               {
+                   id: 2,
+                   nombre: "SCION",
+                   combustible: "GAS SUPER",
+                   galones: 1,
+                   kilometrosReferencia: 32,
+                   mantenimiento: 0.45,
+                   depreciacion: 0.25,
+                   otrosCostos: 0.05,
+                   descripcion: "VEHICULO TIPO CAMIONETILLA"
+               }
+       ];
 
     // --- Referencias DOM ---
     const vehiculoSelect = document.getElementById('vehiculoSelect');
@@ -75,7 +75,6 @@ document.addEventListener('DOMContentLoaded', () => {
             vehiculoSelect.appendChild(option);
         });
 
-        // Cargar último vehículo seleccionado desde localStorage
         const lastId = localStorage.getItem('lastVehicleId');
         if (lastId) {
             vehiculoSelect.value = lastId;
@@ -174,7 +173,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const marg = parseFloat(margen.value);
         const redondeoOpt = parseInt(redondeo.value);
 
-        // Cálculos
         const kmTotales = ida ? dist * 2 : dist;
         const consumoPorKm = v.galones / v.kilometrosReferencia;
         const costoCombustibleKm = consumoPorKm * precio;
@@ -189,7 +187,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalOtros = v.otrosCostos * kmTotales;
         const ganancia = totalDesplazamiento - (totalCombustible + totalMantenimiento + totalDepreciacion + totalOtros);
 
-        // Guardar para PDF
         ultimoCalculo = {
             vehiculo: v.nombre,
             combustible: v.combustible,
@@ -214,10 +211,13 @@ document.addEventListener('DOMContentLoaded', () => {
             depreciacionKm: v.depreciacion,
             otrosKm: v.otrosCostos,
             galones: v.galones,
-            kmReferencia: v.kilometrosReferencia
+            kmReferencia: v.kilometrosReferencia,
+            fecha: new Date().toLocaleString('es-GT', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            })
         };
 
-        // Mostrar resultados
         mostrarResultados(ultimoCalculo);
         mostrarGrafico(ultimoCalculo);
         resultadosSection.style.display = 'block';
@@ -291,7 +291,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Detalle en tarjeta
         graficoDetalle.innerHTML = '';
         labels.forEach((label, i) => {
             const div = document.createElement('div');
@@ -307,78 +306,177 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Exportar PDF ---
+    // --- EXPORTAR PDF - CAPTURANDO HTML COMPLETO ---
     function exportarPDF() {
         if (!ultimoCalculo) {
             mostrarMensaje('⚠️ Primero debes realizar un cálculo.', 'error');
             return;
         }
 
-        const d = ultimoCalculo;
-        const fecha = new Date().toLocaleString('es-GT', {
-            dateStyle: 'medium',
-            timeStyle: 'short'
-        });
+        mostrarMensaje('📄 Generando PDF, por favor espera...', 'success');
 
-        // Crear contenido para PDF
-        const pdfContent = document.createElement('div');
-        pdfContent.style.fontFamily = 'Arial, sans-serif';
-        pdfContent.style.padding = '30px';
-        pdfContent.style.maxWidth = '700px';
-        pdfContent.style.margin = 'auto';
-        pdfContent.style.background = '#fff';
-        pdfContent.innerHTML = `
-            <h1 style="color:#0f3460; border-bottom:3px solid #0f3460; padding-bottom:10px;">Resumen de desplazamiento</h1>
-            <p><strong>Fecha:</strong> ${fecha}</p>
-            <hr style="margin:16px 0;" />
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 20px;">
-                <p><strong>Vehículo:</strong> ${d.vehiculo}</p>
-                <p><strong>Combustible:</strong> ${d.combustible}</p>
-                <p><strong>Precio combustible:</strong> Q${d.precioCombustible.toFixed(2)}</p>
-                <p><strong>Distancia:</strong> ${d.distancia} km</p>
-                <p><strong>Ida y vuelta:</strong> ${d.idaVuelta ? 'Sí' : 'No'}</p>
-                <p><strong>Kilómetros totales:</strong> ${d.kmTotales.toFixed(1)} km</p>
-                <p><strong>Consumo:</strong> ${d.consumoPorKm.toFixed(4)} gal/km</p>
-                <p><strong>Costo combustible/km:</strong> Q${d.costoCombustibleKm.toFixed(4)}</p>
-                <p><strong>Mantenimiento:</strong> Q${d.totalMantenimiento.toFixed(2)}</p>
-                <p><strong>Depreciación:</strong> Q${d.totalDepreciacion.toFixed(2)}</p>
-                <p><strong>Otros costos:</strong> Q${d.totalOtros.toFixed(2)}</p>
-                <p><strong>Costo real/km:</strong> Q${d.costoRealKm.toFixed(4)}</p>
-                <p><strong>Tarifa sugerida/km:</strong> Q${d.tarifaKm.toFixed(2)}</p>
-                <p><strong>Margen:</strong> ${d.margen}%</p>
+        // Crear un contenedor para el PDF con todo el contenido
+        const pdfContainer = document.createElement('div');
+        pdfContainer.id = 'pdfContainer';
+        pdfContainer.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 40px 50px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            z-index: 9999;
+            box-sizing: border-box;
+            max-width: 800px;
+            margin: 0 auto;
+        `;
+        document.body.appendChild(pdfContainer);
+
+        const d = ultimoCalculo;
+
+        // Construir el HTML del PDF
+        pdfContainer.innerHTML = `
+            <div style="max-width: 750px; margin: 0 auto;">
+                <h1 style="color: #0f3460; border-bottom: 3px solid #0f3460; padding-bottom: 12px; text-align: center; font-size: 24px;">
+                    🚗 Resumen de Desplazamiento
+                </h1>
+                <p style="text-align: center; color: #555; margin-bottom: 20px;">
+                    <strong>Fecha:</strong> ${d.fecha}
+                </p>
+
+                <div style="background: #f8f9fc; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e9edf2;">
+                    <h3 style="color: #0f3460; margin: 0 0 10px 0; font-size: 16px;">📋 Datos del Vehículo</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; font-size: 14px;">
+                        <p><strong>Vehículo:</strong> ${d.vehiculo}</p>
+                        <p><strong>Combustible:</strong> ${d.combustible}</p>
+                        <p><strong>Consumo:</strong> ${d.galones} gal / ${d.kmReferencia} km</p>
+                        <p><strong>Mantenimiento:</strong> Q${d.mantenimientoKm.toFixed(2)}/km</p>
+                        <p><strong>Depreciación:</strong> Q${d.depreciacionKm.toFixed(2)}/km</p>
+                        <p><strong>Otros costos:</strong> Q${d.otrosKm.toFixed(2)}/km</p>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9fc; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e9edf2;">
+                    <h3 style="color: #0f3460; margin: 0 0 10px 0; font-size: 16px;">📊 Datos del Servicio</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; font-size: 14px;">
+                        <p><strong>Precio combustible:</strong> Q${d.precioCombustible.toFixed(2)}</p>
+                        <p><strong>Distancia:</strong> ${d.distancia} km</p>
+                        <p><strong>Ida y vuelta:</strong> ${d.idaVuelta ? 'Sí' : 'No'}</p>
+                        <p><strong>Margen:</strong> ${d.margen}%</p>
+                        <p><strong>Redondeo:</strong> ${d.redondeoOpt === 0 ? 'Sin redondeo' : `Q${d.redondeoOpt}`}</p>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9fc; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e9edf2;">
+                    <h3 style="color: #0f3460; margin: 0 0 10px 0; font-size: 16px;">💰 Desglose de Costos</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; font-size: 14px;">
+                        <p><strong>Kilómetros totales:</strong> ${d.kmTotales.toFixed(1)} km</p>
+                        <p><strong>Consumo por km:</strong> ${d.consumoPorKm.toFixed(4)} gal/km</p>
+                        <p><strong>Costo combustible/km:</strong> Q${d.costoCombustibleKm.toFixed(4)}</p>
+                        <p><strong>Costos fijos/km:</strong> Q${d.costosFijosKm.toFixed(4)}</p>
+                        <p><strong>Costo real/km:</strong> Q${d.costoRealKm.toFixed(4)}</p>
+                        <p><strong>Tarifa sugerida/km:</strong> Q${d.tarifaKm.toFixed(2)}</p>
+                        <p><strong>Costo total combustible:</strong> Q${d.totalCombustible.toFixed(2)}</p>
+                        <p><strong>Costo total mantenimiento:</strong> Q${d.totalMantenimiento.toFixed(2)}</p>
+                        <p><strong>Costo total depreciación:</strong> Q${d.totalDepreciacion.toFixed(2)}</p>
+                        <p><strong>Otros costos totales:</strong> Q${d.totalOtros.toFixed(2)}</p>
+                        <p><strong>Margen/Ganancia:</strong> Q${d.ganancia.toFixed(2)}</p>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #0f3460, #1a4a7a); color: white; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px;">
+                    <p style="margin: 0; font-size: 16px; opacity: 0.9;">TOTAL A COBRAR POR DESPLAZAMIENTO</p>
+                    <p style="margin: 5px 0 0 0; font-size: 36px; font-weight: 700;">Q${d.totalDesplazamiento.toFixed(2)}</p>
+                </div>
+
+                <div style="text-align: center; margin: 20px 0;">
+                    <canvas id="pdfChart" style="max-width: 280px; max-height: 280px; margin: 0 auto;"></canvas>
+                </div>
+
+                <p style="text-align: center; color: #999; font-size: 11px; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                    Documento generado automáticamente por Calculadora de Desplazamiento
+                </p>
             </div>
-            <hr style="margin:16px 0;" />
-            <h2 style="color:#0f3460; text-align:center; font-size:2rem;">TOTAL A COBRAR: Q${d.totalDesplazamiento.toFixed(2)}</h2>
-            <p style="text-align:center; font-size:0.8rem; color:#777; margin-top:20px;">Documento generado automáticamente</p>
         `;
 
-        // Capturar el gráfico como imagen
-        const canvas = document.getElementById('graficoCanvas');
-        const imgData = canvas.toDataURL('image/png');
-        const img = document.createElement('img');
-        img.src = imgData;
-        img.style.maxWidth = '300px';
-        img.style.display = 'block';
-        img.style.margin = '20px auto';
-        pdfContent.appendChild(img);
+        // Crear gráfico en el PDF
+        const ctxPdf = document.getElementById('pdfChart').getContext('2d');
+        const valores = [
+            d.totalCombustible,
+            d.totalMantenimiento,
+            d.totalDepreciacion,
+            d.totalOtros,
+            d.ganancia
+        ];
+        const labels = ['Combustible', 'Mantenimiento', 'Depreciación', 'Otros', 'Margen'];
+        const colores = ['#f97316', '#3b82f6', '#8b5cf6', '#06b6d4', '#22c55e'];
 
-        // Generar PDF
-        const opt = {
-            margin: [0.7, 0.7, 0.7, 0.7],
-            filename: 'Resumen_Desplazamiento.pdf',
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true },
-            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-        };
+        new Chart(ctxPdf, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: valores,
+                    backgroundColor: colores,
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { size: 10 },
+                            padding: 10
+                        }
+                    }
+                }
+            }
+        });
 
-        html2pdf().set(opt).from(pdfContent).save();
+        // Esperar a que el gráfico se renderice
+        setTimeout(() => {
+            // Usar html2canvas para capturar el contenedor
+            html2canvas(pdfContainer, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                width: 800,
+                logging: false
+            }).then((canvas) => {
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const { jsPDF } = window.jspdf;
+
+                const pdf = new jsPDF({
+                    unit: 'px',
+                    format: [canvas.width * 0.75, canvas.height * 0.75],
+                    orientation: canvas.width > canvas.height ? 'landscape' : 'portrait'
+                });
+
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`Resumen_Desplazamiento_${new Date().toISOString().slice(0,10)}.pdf`);
+
+                // Limpiar
+                document.body.removeChild(pdfContainer);
+                mostrarMensaje('✅ PDF generado correctamente', 'success');
+            }).catch((err) => {
+                console.error('Error al generar PDF:', err);
+                document.body.removeChild(pdfContainer);
+                mostrarMensaje('❌ Error al generar el PDF. Revisa la consola.', 'error');
+            });
+        }, 1500);
     }
 
     // --- Event Listeners ---
     calcularBtn.addEventListener('click', calcular);
     exportarPdfBtn.addEventListener('click', exportarPDF);
 
-    // Enter para calcular
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             const active = document.activeElement;
@@ -393,5 +491,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
     console.log('🚗 Calculadora de Desplazamiento cargada correctamente.');
     console.log('📌 Vehículos disponibles:', VEHICULOS_DB);
-    console.log('💾 La selección de vehículo se guarda automáticamente en localStorage.');
 });
